@@ -1,0 +1,11 @@
+{
+  "name": "payment-system",
+  "version": "1.0.0",
+  "scripts": {
+    "docker:dev": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "docker:clean": "docker-compose down -v --remove-orphans",
+    "db:seed": "docker-compose exec postgres psql -U postgres -d payment_system -f /docker-entrypoint-initdb.d/seeding.sql",
+    "db:check": "docker-compose exec postgres psql -U postgres -d payment_system -c \"SELECT * FROM users;\""
+  }
+}
