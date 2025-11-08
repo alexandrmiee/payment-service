@@ -8,16 +8,11 @@ services:
       POSTGRES_DB: payment_system
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./seeding.sql:/docker-entrypoint-initdb.d/seeding.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+    networks:
+      - payment_network
 
   app:
     build:
@@ -30,23 +25,22 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       DB_DATABASE: payment_system
-      TYPEORM_SYNCHRONIZE: 'false'
-      TYPEORM_LOGGING: 'true'
     ports:
       - "3000:3000"
-    depends_on:
-      postgres:
-        condition: service_healthy
     volumes:
       - ./src:/app/src
       - ./package.json:/app/package.json
-      - ./tsconfig.json:/app/tsconfig.json
-      - ./nest-cli.json:/app/nest-cli.json
     command: >
       sh -c "
         npm run migration:run &&
         npm run start:dev
       "
+    networks:
+      - payment_network
 
 volumes:
   postgres_data:
+
+networks:
+  payment_network:
+    driver: bridge
