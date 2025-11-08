@@ -5,6 +5,8 @@ WORKDIR /app
 
 # Копируем package files
 COPY package*.json ./
+COPY tsconfig.json ./
+COPY nest-cli.json ./
 
 # Устанавливаем зависимости
 RUN npm install
@@ -12,28 +14,9 @@ RUN npm install
 # Копируем исходный код
 COPY . .
 
-# Сборка приложения
-RUN npm run build
-
-# Production stage
-FROM node:18-alpine AS production
-
-WORKDIR /app
-
-# Копируем package files
-COPY package*.json ./
-
-# Устанавливаем только production зависимости
-RUN npm install --only=production
-
-# Копируем собранное приложение из development stage
-COPY --from=development /app/dist ./dist
-
-# Создаем пользователя для безопасности
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nestjs -u 1001
-USER nestjs
+# Устанавливаем NestJS CLI глобально для hot reload
+RUN npm install -g @nestjs/cli
 
 EXPOSE 3000
 
-CMD ["node", "dist/main"]
+CMD ["npm", "run", "start:dev"]

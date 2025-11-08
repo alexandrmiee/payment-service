@@ -30,6 +30,8 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       DB_DATABASE: payment_system
+      TYPEORM_SYNCHRONIZE: 'false'
+      TYPEORM_LOGGING: 'true'
     ports:
       - "3000:3000"
     depends_on:
@@ -38,7 +40,13 @@ services:
     volumes:
       - ./src:/app/src
       - ./package.json:/app/package.json
-    command: npm run start:dev
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./nest-cli.json:/app/nest-cli.json
+    command: >
+      sh -c "
+        npm run migration:run &&
+        npm run start:dev
+      "
 
 volumes:
   postgres_data:
